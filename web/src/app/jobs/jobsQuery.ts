@@ -37,6 +37,15 @@ function fmtBudget(min: number | null, max: number | null, cur: string | null): 
 export type JobsResult = { jobs: JobRow[]; total: number; error: string };
 
 export async function loadJobs(view: View, search: string, page: number, isAdmin: boolean): Promise<JobsResult> {
+  const first = await loadOnce(view, search, page, isAdmin);
+  // The database cancels a query past its time limit when it's briefly busy (the
+  // fetcher writing, several tabs reloading at once): one more try usually goes through.
+  if (!/statement timeout/i.test(first.error)) return first;
+  await new Promise((r) => setTimeout(r, 1500));
+  return loadOnce(view, search, page, isAdmin);
+}
+
+async function loadOnce(view: View, search: string, page: number, isAdmin: boolean): Promise<JobsResult> {
   const supabase = createClient();
   let q = supabase
     .from("my_jobs")

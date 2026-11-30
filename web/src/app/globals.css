@@ -1,41 +1,24 @@
 @import "tailwindcss";
 
+/* Always dark, whatever the computer's own light/dark setting. color-scheme makes
+   the browser draw form controls and scrollbars dark too. */
 :root {
-  --bg: #f7f7f8;
-  --surface: #ffffff;
-  --fg: #18181b;
-  --muted: #6b7280;
-  --border: #e4e4e7;
-  --accent: #2563eb;
+  color-scheme: dark;
+  --bg: #0b0b0d;
+  --surface: #151518;
+  --fg: #ececee;
+  --muted: #b4b4be;
+  --border: #2a2a2f;
+  --accent: #3b82f6;
   --accent-fg: #ffffff;
-  --ok: #15803d;
-  --ok-bg: #dcfce7;
-  --warn: #a16207;
-  --warn-bg: #fef9c3;
-  --bad: #b91c1c;
-  --bad-bg: #fee2e2;
-  --chip: #ececf0;
-  --chip-fg: #3f3f46;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b0b0d;
-    --surface: #151518;
-    --fg: #ececee;
-    --muted: #b4b4be;
-    --border: #2a2a2f;
-    --accent: #3b82f6;
-    --accent-fg: #ffffff;
-    --ok: #86efac;
-    --ok-bg: #14532d;
-    --warn: #fde047;
-    --warn-bg: #713f12;
-    --bad: #fca5a5;
-    --bad-bg: #7f1d1d;
-    --chip: #2e2e36;
-    --chip-fg: #e4e4e7;
-  }
+  --ok: #86efac;
+  --ok-bg: #14532d;
+  --warn: #fde047;
+  --warn-bg: #713f12;
+  --bad: #fca5a5;
+  --bad-bg: #7f1d1d;
+  --chip: #2e2e36;
+  --chip-fg: #e4e4e7;
 }
 
 @theme inline {

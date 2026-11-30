@@ -223,7 +223,12 @@ end $$;
 -- security_invoker makes the view obey the caller's RLS on every table.
 create view public.my_jobs with (security_invoker = true) as
   select j.*, uj.opened_at, uj.applied_at, uj.proposal, uj.amount, uj.period_days, uj.generated_at, uj.skipped_at,
-         public.user_filter_reason(j.title, j.description, j.skills, j.currency,
+         -- The description only when the user's filters look at it (keywords or
+         -- "hide if description contains"): it's each job's biggest, out-of-line
+         -- value, and reading it for every job made the list time out now and then.
+         public.user_filter_reason(j.title,
+           case when cardinality(uf.keywords) > 0 or cardinality(uf.ex_desc) > 0 then j.description end,
+           j.skills, j.currency,
            coalesce(j.budget_max, j.budget_min), j.bid_count,
            uf.keywords, uf.ex_title, uf.ex_desc, uf.ex_skills, uf.skip_cur, uf.min_budget, uf.max_bids)
            as my_filter_reason,
