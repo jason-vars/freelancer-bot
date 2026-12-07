@@ -315,19 +315,27 @@ grant execute on function public.begin_fetch_cycle(int, int) to service_role;
 
 -- Deletes every job first saved more than p_days ago, with its per-user state and
 -- bad marks (cascade): old jobs are no longer biddable and only made the jobs table,
--- and the Jobs page, slower. At most 2000 per call; the fetcher calls it every cycle.
--- Returns how many it removed.
+-- and the Jobs page, slower. Jobs the fetcher rejected (filtered / below the min
+-- score) go after p_rejected_hours: they're in nobody's list (only the admin's
+-- "Filtered out" tab), were a third of the table, and every Jobs query stepped past
+-- them. fetch_seen still stops the fetcher re-checking them. At most 2000 per call;
+-- the fetcher calls it every cycle. Returns how many it removed.
 drop function if exists public.prune_rejected_jobs(int);
-create or replace function public.prune_old_jobs(p_days int default 7)
+drop function if exists public.prune_old_jobs(int);
+create or replace function public.prune_old_jobs(p_days int default 3, p_rejected_hours int default 24)
 returns int language sql security definer set search_path = public as $$
   with gone as (
     delete from public.jobs
-     where id in (select id from public.jobs where found_at < now() - make_interval(days => p_days) limit 2000)
+     where id in (
+       select id from public.jobs
+        where found_at < now() - make_interval(days => p_days)
+           or (status in ('filtered', 'skipped') and found_at < now() - make_interval(hours => p_rejected_hours))
+        limit 2000)
     returning 1)
   select count(*)::int from gone;
 $$;
-revoke execute on function public.prune_old_jobs(int) from public, anon, authenticated;
-grant execute on function public.prune_old_jobs(int) to service_role;
+revoke execute on function public.prune_old_jobs(int, int) from public, anon, authenticated;
+grant execute on function public.prune_old_jobs(int, int) to service_role;
 
 -- ── Row Level Security ───────────────────────────────────────────────────────────
 -- Every check is wrapped as "(select …)" so Postgres runs it ONCE per query, not

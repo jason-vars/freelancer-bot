@@ -160,6 +160,8 @@ export const GROUPS: Group[] = [
         help: "Off = pause fetching. Takes effect on the next cycle.", default: "1" },
       { key: "BOT_POLL_INTERVAL_SECONDS", label: "Fetch every (seconds)", kind: "int",
         help: "Seconds between fetch cycles. The cloud fetcher checks every 30 s, so 30 is the fastest.", default: "30" },
+      { key: "BOT_KEEP_DAYS", label: "Keep jobs for (days)", kind: "int",
+        help: "Jobs older than this are deleted, with everyone's opened/applied/bad marks on them. Fewer days = a smaller database and a faster Jobs page; jobs rejected by the filters always go after a day.", default: "3" },
       { key: "BOT_ACTIVE_START", label: "Fetch from", kind: "time",
         help: "Only fetch between these times (blank = 24/7)." },
       { key: "BOT_ACTIVE_END", label: "Fetch until", kind: "time",
