@@ -265,6 +265,13 @@ var GROUPS = [
         default: "30"
       },
       {
+        key: "BOT_KEEP_DAYS",
+        label: "Keep jobs for (days)",
+        kind: "int",
+        help: "Jobs older than this are deleted, with everyone's opened/applied/bad marks on them. Fewer days = a smaller database and a faster Jobs page; jobs rejected by the filters always go after a day.",
+        default: "3"
+      },
+      {
         key: "BOT_ACTIVE_START",
         label: "Fetch from",
         kind: "time",

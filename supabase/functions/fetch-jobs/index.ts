@@ -58,8 +58,6 @@ const LEASE_SECONDS = 170;
 const CONCURRENCY = 4;
 // Excluded projects are remembered this long so they aren't re-evaluated.
 const SEEN_DAYS = 3;
-// Jobs (and everyone's opened/applied/bad state on them) are deleted after this.
-const KEEP_DAYS = 7;
 
 // Defaults of bot/config.py (except the 30 s interval), for keys the admin never saved.
 const DEFAULTS: Values = {
@@ -72,6 +70,8 @@ const DEFAULTS: Values = {
   BOT_MIN_CLIENT_COMPLETED_JOBS: "1",
   BOT_MAX_PROJECT_AGE_SECONDS: "3600",
   BOT_MIN_BID_REMAINING_SECONDS: "0",
+  // Jobs (and everyone's opened/applied/bad state on them) are deleted after this.
+  BOT_KEEP_DAYS: "3",
   OPENAI_MODEL: "gpt-5.2-mini",
 };
 
@@ -629,8 +629,10 @@ async function cycle(db: SupabaseClient, s: Settings, floor: number): Promise<Ta
   }
 
   await db.from("fetch_seen").delete().lt("seen_at", new Date(Date.now() - SEEN_DAYS * 86400_000).toISOString());
-  // Jobs leave after a week, so the table (and the Jobs page) stays fast.
-  await db.rpc("prune_old_jobs", { p_days: KEEP_DAYS });
+  // Jobs leave after "Keep jobs for (days)" (rejected ones after a day), so the
+  // table, and with it every Jobs page query, stays small enough for the free
+  // database's statement timeout.
+  await db.rpc("prune_old_jobs", { p_days: Math.max(1, s.int("BOT_KEEP_DAYS")) });
   return t;
 }
 
